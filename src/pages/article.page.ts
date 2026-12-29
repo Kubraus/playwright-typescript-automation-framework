@@ -48,9 +48,7 @@ export class ArticlePage extends BasePage {
     const response = await articleResponsePromise;
 
     if (response.status() !== 200) {
-      const responseBodyText = await response.text();
-      throw new Error(`Article request failed with status ${response.status()} for slug: ${slug}
-      Response body: ${responseBodyText}`);
+      throw new Error(`Article request failed with status ${response.status()} for slug: ${slug}`);
     }
   }
 

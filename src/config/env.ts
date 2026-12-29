@@ -17,4 +17,5 @@ export const env = {
   BASE_URL: baseURL,
   API_URL: apiURL,
   OPENAI_API_KEY: openaiApiKey,
+  ENABLE_AI_ANALYSIS: process.env.ENABLE_AI_ANALYSIS === 'true',
 };

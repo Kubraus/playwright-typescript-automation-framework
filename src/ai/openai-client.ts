@@ -4,6 +4,9 @@ import { env } from '../config/env';
 const openaiApiKey = env.OPENAI_API_KEY;
 
 export async function sendPrompt(prompt: string): Promise<string | undefined> {
+  if (!env.ENABLE_AI_ANALYSIS) {
+    return undefined;
+  }
   if (!openaiApiKey) {
     console.error('[AI Analyzer] OPENAI_API_KEY is not configured');
     return undefined;

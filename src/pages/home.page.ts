@@ -34,7 +34,12 @@ export class HomePage extends BasePage {
   }
 
   async shouldHaveJwtToken(expectedToken: string): Promise<void> {
-    await expect.poll(async () => this.getLocalStorageItem('jwtToken')).toBe(expectedToken);
+    await expect
+      .poll(async () => {
+        const actualToken = await this.getLocalStorageItem('jwtToken');
+        return actualToken === expectedToken;
+      })
+      .toBe(true);
   }
 
   async open(): Promise<void> {

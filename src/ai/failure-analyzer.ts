@@ -8,7 +8,7 @@ interface FailureContext {
   sourceCode?: string;
 }
 
-export async function analyzeFailure(context: FailureContext): Promise<string | undefined> {
+export function buildFailurePrompt(context: FailureContext): string {
   const safeTestName = redactSecrets(removeAnsiCodes(context.testName));
   const safeErrorMessage = redactSecrets(removeAnsiCodes(context.errorMessage));
   const safeStackTrace = redactSecrets(removeAnsiCodes(context.stackTrace ?? 'Not available'));
@@ -39,5 +39,9 @@ export async function analyzeFailure(context: FailureContext): Promise<string | 
   Source Code:
   ${safeSourceCode}`;
 
-  return sendPrompt(prompt);
+  return prompt;
+}
+
+export async function analyzeFailure(context: FailureContext): Promise<string | undefined> {
+  return sendPrompt(buildFailurePrompt(context));
 }

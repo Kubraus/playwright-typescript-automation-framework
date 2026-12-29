@@ -23,7 +23,7 @@ export class UsersApi {
     password: string,
   ): Promise<User> {
     const response = await this.registerUser(username, email, password);
-    await expect(response).toBeOK();
+    expect(response.status()).toBe(201);
     const responseBody: UserResponse = await response.json();
     return responseBody.user;
   }

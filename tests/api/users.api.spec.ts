@@ -6,7 +6,6 @@ test('Register user by API', { tag: '@smoke' }, async ({ usersApi }) => {
   const response = await usersApi.registerUser(user.username, user.email, user.password);
   const responseBody = await response.json();
   expect(response.status()).toBe(201);
-  await expect(response).toBeOK();
   expect(responseBody.user.email).toBe(user.email);
   expect(responseBody.user.username).toBe(user.username);
   expect(responseBody.user.token).toBeTruthy();

@@ -42,7 +42,6 @@ test.describe('Article creation', () => {
     );
     const articleResponseBody = await articleResponse.json();
     expect(articleResponse.status()).toBe(201);
-    await expect(articleResponse).toBeOK();
     expect(articleResponseBody.article.title).toBe(article.title);
     expect(articleResponseBody.article.description).toBe(article.description);
     expect(articleResponseBody.article.body).toBe(article.articleBody);

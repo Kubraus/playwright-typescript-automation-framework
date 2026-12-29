@@ -123,6 +123,7 @@ playwright-typescript-automation-framework/
 │   │   ├── articles.api.spec.ts
 │   │   └── users.api.spec.ts
 │   ├── unit/
+│   │   ├── failure-analyzer.spec.ts
 │   │   ├── secret-redactor.spec.ts
 │   │   └── source-code-extractor.spec.ts
 │   ├── file-download.spec.ts
@@ -199,19 +200,28 @@ Create a `.env` file in the project root.
 ```env
 BASE_URL=https://demo.realworld.show
 API_URL=https://api.realworld.show/api
-# Optional - required only for AI failure analysis
+
+# Optional - AI failure analysis is disabled by default
+ENABLE_AI_ANALYSIS=false
 OPENAI_API_KEY=
 ```
 
-| Variable         | Description                                           |
-| ---------------- | ----------------------------------------------------- |
-| `BASE_URL`       | Base URL of the web application used for UI tests.    |
-| `API_URL`        | Base URL used by the framework for API communication. |
-| `OPENAI_API_KEY` | Optional API key used by the AI Failure Analyzer.     |
+| Variable             | Description                                           |
+| -------------------- | ----------------------------------------------------- |
+| `BASE_URL`           | Base URL of the web application used for UI tests.    |
+| `API_URL`            | Base URL used by the framework for API communication. |
+| `ENABLE_AI_ANALYSIS` | Enables AI failure analysis. Defaults to false.       |
+| `OPENAI_API_KEY`     | Optional API key used by the AI Failure Analyzer.     |
 
-The `OPENAI_API_KEY` is optional for normal test execution. If it is not configured, the test suite can still run, but AI failure analysis will not be generated.
+AI failure analysis is disabled by default. To enable it,
+set `ENABLE_AI_ANALYSIS=true` and provide an OpenAI API key.
 
-Environment files and API keys must not be committed to the repository. In CI, the OpenAI API key should be provided through protected CI/CD secrets or variables rather than stored in source code.
+Normal test execution does not require AI integration.
+
+Environment files containing secrets and API keys must not be
+committed to the repository. In CI, the OpenAI API key should
+be provided through protected CI/CD secrets or variables
+rather than stored in source code.
 
 ## Available Scripts
 
@@ -399,7 +409,11 @@ The resulting traces can be opened from the Playwright HTML report.
 
 ## AI Failure Analyzer
 
-The framework includes a custom AI-powered failure analyzer integrated with the Playwright reporter lifecycle. It automatically collects diagnostic information from failed tests, sanitizes sensitive data, and uses the OpenAI API to generate a structured failure analysis.
+The framework includes an optional AI-powered failure analyzer
+integrated with the Playwright reporter lifecycle. When explicitly
+enabled, it collects diagnostic information from failed tests,
+sanitizes supported credential formats, and uses the OpenAI API
+to generate a structured failure analysis.
 
 ### How It Works
 
@@ -444,8 +458,15 @@ For each eligible failure, the analyzer:
 
 The analyzer is designed so that AI integration does not become a dependency for successful test execution.
 
-- Bearer tokens and supported password formats are redacted before diagnostic context is sent for analysis.
-- ANSI terminal formatting is removed from error messages and stack traces.
+- AI failure analysis is disabled by default and requires
+  explicit opt-in via `ENABLE_AI_ANALYSIS=true` and a configured
+  OpenAI API key. Use it only with non-sensitive test data.
+- Supported password, authentication token, JWT, and API key
+  formats are redacted before diagnostic context is sent for analysis.
+- ANSI terminal formatting is removed from all diagnostic context
+  before secret redaction.
+- Test names and AI responses are sanitized again before being
+  written to the Markdown failure report.
 - Source code extraction is restricted to TypeScript files in the
   src and tests directories and to playwright.config.ts.
 - Symbolic links are resolved before source file paths are validated.
@@ -569,7 +590,9 @@ The GitLab pipeline is defined in:
 
 The pipeline performs automated project validation and Playwright test execution. Test artifacts are preserved after execution so that reports and failure diagnostics can be inspected directly from the pipeline.
 
-When the OpenAI API key is configured as a protected CI/CD variable, failed tests can also produce the AI-assisted failure report:
+When `ENABLE_AI_ANALYSIS=true` and the OpenAI API key is
+configured as a protected CI/CD variable, eligible failed
+tests can also produce the AI-assisted failure report:
 
 ```text
 test-results/ai-failure-analysis.md

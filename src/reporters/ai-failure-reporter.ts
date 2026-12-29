@@ -4,6 +4,8 @@ import { extractSourceCode, extractSourceLocation } from '../ai/source-code-extr
 import { analyzeFailure } from '../ai/failure-analyzer';
 import { writeFile, mkdir, rm } from 'fs/promises';
 import { resolve } from 'node:path';
+import { env } from '../config/env';
+import { redactSecrets, removeAnsiCodes } from '../ai/secret-redactor';
 
 interface FailureAnalysis {
   testName: string;
@@ -63,8 +65,8 @@ export default class AiFailureReporter implements Reporter {
       });
       if (analysis !== undefined) {
         this.analyses.push({
-          testName,
-          analysis,
+          testName: redactSecrets(removeAnsiCodes(testName)),
+          analysis: redactSecrets(removeAnsiCodes(analysis)),
         });
       }
     } catch {
@@ -73,6 +75,9 @@ export default class AiFailureReporter implements Reporter {
   }
 
   onTestEnd(test: TestCase, result: TestResult) {
+    if (!env.ENABLE_AI_ANALYSIS) {
+      return;
+    }
     // Track analysis promises so Playwright can continue while AI requests run in parallel.
     const processTestEnd = this.processTestEnd(test, result);
     this.pendingAnalyses.push(processTestEnd);

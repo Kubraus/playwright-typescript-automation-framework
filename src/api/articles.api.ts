@@ -60,7 +60,6 @@ export class ArticlesApi {
     token: string,
   ): Promise<Article> {
     const response = await this.createArticle(title, description, body, tagList, token);
-    await expect(response).toBeOK();
     expect(response.status()).toBe(201);
     const responseBody: ArticleResponse = await response.json();
     expect(responseBody.article.slug).toBeTruthy();
@@ -97,7 +96,7 @@ export class ArticlesApi {
 
   async getArticleAndReturnData(slug: string, token: string): Promise<Article> {
     const response = await this.getArticle(slug, token);
-    await expect(response).toBeOK();
+    expect(response.status()).toBe(200);
     const responseBody: ArticleResponse = await response.json();
     return responseBody.article;
   }
@@ -110,7 +109,7 @@ export class ArticlesApi {
 
   async favoriteArticleAndReturnData(slug: string, token: string): Promise<Article> {
     const response = await this.favoriteArticle(slug, token);
-    await expect(response).toBeOK();
+    expect(response.status()).toBe(200);
     const responseBody: ArticleResponse = await response.json();
     return responseBody.article;
   }
