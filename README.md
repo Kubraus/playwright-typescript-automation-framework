@@ -225,21 +225,22 @@ rather than stored in source code.
 
 ## Available Scripts
 
-| Command                   | Description                                             |
-| ------------------------- | ------------------------------------------------------- |
-| `npm test`                | Runs the complete Playwright test suite.                |
-| `npm run test:headed`     | Runs tests in headed mode.                              |
-| `npm run test:api`        | Runs API tests only.                                    |
-| `npm run test:smoke`      | Runs tests tagged with `@smoke`.                        |
-| `npm run test:regression` | Runs the complete regression test suite.                |
-| `npm run test:stable`     | Runs tests using a single worker for maximum stability. |
-| `npm run test:debug`      | Runs tests in Playwright Inspector.                     |
-| `npm run report`          | Opens the Playwright HTML report.                       |
-| `npm run lint`            | Runs ESLint.                                            |
-| `npm run format`          | Formats the project using Prettier.                     |
-| `npm run typecheck`       | Runs TypeScript type checking.                          |
-| `npm run check`           | Formats, lints, and type-checks the project.            |
-| `npm run build`           | Compiles the TypeScript project.                        |
+| Command                   | Description                                                           |
+| ------------------------- | --------------------------------------------------------------------- |
+| `npm test`                | Runs the complete Playwright test suite.                              |
+| `npm run test:headed`     | Runs tests in headed mode.                                            |
+| `npm run test:api`        | Runs API tests only.                                                  |
+| `npm run test:smoke`      | Runs tests tagged with `@smoke`.                                      |
+| `npm run test:regression` | Runs the complete regression test suite.                              |
+| `npm run test:stable`     | Runs tests using a single worker for maximum stability.               |
+| `npm run test:debug`      | Runs tests in Playwright Inspector.                                   |
+| `npm run report`          | Opens the Playwright HTML report.                                     |
+| `npm run lint`            | Runs ESLint.                                                          |
+| `npm run format`          | Formats the project using Prettier.                                   |
+| `npm run typecheck`       | Runs TypeScript type checking.                                        |
+| `npm run check`           | Checks formatting, runs ESLint and performs TypeScript type checking. |
+| `npm run build`           | Compiles the TypeScript project.                                      |
+| `npm run format:check`    | Checks code formatting without modifying files.                       |
 
 ### Running Tests in a Specific Browser
 
@@ -541,6 +542,10 @@ The HTML report provides:
 - Retry information
 - Test duration and execution metadata
 
+Detailed Playwright reports, traces, and logs may contain
+sensitive information. Use only disposable test credentials
+and avoid publishing unreviewed diagnostic artifacts.
+
 ### AI Failure Report
 
 When the AI Failure Analyzer successfully processes one or more failures, it generates:
@@ -576,9 +581,13 @@ The GitHub Actions workflow is defined in:
 
 It provides automated test execution for the GitHub repository.
 
-The GitHub Actions workflow runs code quality checks, API tests,
-and cross-browser file upload and download tests. Full cross-browser
-regression execution is configured separately in GitLab CI.
+The GitHub Actions workflow runs code quality checks,
+API tests, unit tests, and cross-browser file upload and
+download tests in a single Playwright test run.
+
+Detailed test artifacts are uploaded only for private
+repositories. Full cross-browser regression execution
+is configured separately in GitLab CI.
 
 ### GitLab CI
 
@@ -589,6 +598,10 @@ The GitLab pipeline is defined in:
 ```
 
 The pipeline performs automated project validation and Playwright test execution. Test artifacts are preserved after execution so that reports and failure diagnostics can be inspected directly from the pipeline.
+
+Test jobs share a resource group to avoid concurrent
+requests to the public demo environment. Access to
+test artifacts is restricted to maintainers and owners.
 
 When `ENABLE_AI_ANALYSIS=true` and the OpenAI API key is
 configured as a protected CI/CD variable, eligible failed

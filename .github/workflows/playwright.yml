@@ -35,15 +35,11 @@ jobs:
       - name: Run code quality checks
         run: npm run check
 
-      - name: Run API tests
-        run: npm run test:api
-
-      - name: Run file upload and download tests
-        if: success() || failure()
-        run: npx playwright test tests/file-upload.spec.ts tests/file-download.spec.ts
+      - name: Run API, unit and file handling tests
+        run: npx playwright test tests/api tests/unit tests/file-upload.spec.ts tests/file-download.spec.ts
 
       - name: Upload Playwright report
-        if: always()
+        if: always() && github.event.repository.private == true
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report

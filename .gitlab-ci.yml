@@ -1,3 +1,8 @@
+variables:
+  BASE_URL: https://demo.realworld.show
+  API_URL: https://api.realworld.show/api
+  ENABLE_AI_ANALYSIS: 'false'
+
 stages:
   - checks
   - smoke
@@ -8,6 +13,7 @@ lint:
   image: node:24
   script:
     - npm ci
+    - npm run format:check
     - npm run lint
 
 typecheck:
@@ -20,6 +26,7 @@ typecheck:
 smoke:
   stage: smoke
   image: mcr.microsoft.com/playwright:v1.60.0-noble
+  resource_group: realworld-demo
   script:
     - npm ci
     - npm run test:smoke
@@ -31,10 +38,12 @@ smoke:
     reports:
       junit: test-results/junit.xml
     expire_in: 7 days
+    access: maintainer
 
 regression:chromium:
   stage: regression
   image: mcr.microsoft.com/playwright:v1.60.0-noble
+  resource_group: realworld-demo
   script:
     - npm ci
     - npx playwright test --project=chromium
@@ -47,10 +56,12 @@ regression:chromium:
     reports:
       junit: test-results/junit.xml
     expire_in: 7 days
+    access: maintainer
 
 regression:firefox:
   stage: regression
   image: mcr.microsoft.com/playwright:v1.60.0-noble
+  resource_group: realworld-demo
   script:
     - npm ci
     - npx playwright test --project=firefox
@@ -63,10 +74,12 @@ regression:firefox:
     reports:
       junit: test-results/junit.xml
     expire_in: 7 days
+    access: maintainer
 
 regression:webkit:
   stage: regression
   image: mcr.microsoft.com/playwright:v1.60.0-noble
+  resource_group: realworld-demo
   script:
     - npm ci
     - npx playwright test --project=webkit
@@ -79,3 +92,4 @@ regression:webkit:
     reports:
       junit: test-results/junit.xml
     expire_in: 7 days
+    access: maintainer
