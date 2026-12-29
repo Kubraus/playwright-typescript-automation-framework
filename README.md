@@ -381,6 +381,15 @@ Tests depend on publicly available practice applications and APIs.
 Service availability, network conditions, and changes to these
 applications may affect test execution.
 
+During regression testing, intermittent HTTP errors and CORS
+failures were observed in the public RealWorld environment.
+Playwright Trace Viewer confirmed missing CORS response headers
+during failed article retrieval requests.
+
+These environment-related failures may occur even when tests
+are executed sequentially. Assertions remain strict and browser
+security mechanisms are not disabled to bypass these issues.
+
 ### Timeout Configuration
 
 The framework uses explicit timeout settings to control test execution and improve failure diagnostics:
