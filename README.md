@@ -1,5 +1,20 @@
 # Playwright TypeScript Automation Framework
 
+![Version](https://img.shields.io/badge/version-1.0.0-blue)
+![Project Status](https://img.shields.io/badge/status-completed-green)
+
+## Project Status
+
+Version 1.0.0 marks the completion of the initial development
+phase of this personal portfolio project.
+
+The framework remains publicly available as a reference
+implementation of UI and API test automation, reusable test
+architecture, CI/CD integration, and AI-assisted failure analysis.
+
+Active feature development is paused. Maintenance updates may be
+introduced when necessary.
+
 ## Project Overview
 
 This project is a test automation framework built with Playwright and TypeScript.
@@ -108,7 +123,8 @@ playwright-typescript-automation-framework/
 │   │   ├── articles.api.spec.ts
 │   │   └── users.api.spec.ts
 │   ├── unit/
-│   │   └── secret-redactor.spec.ts
+│   │   ├── secret-redactor.spec.ts
+│   │   └── source-code-extractor.spec.ts
 │   ├── file-download.spec.ts
 │   ├── file-upload.spec.ts
 │   └── *.spec.ts
@@ -144,6 +160,12 @@ playwright-typescript-automation-framework/
 
 ## Installation
 
+Prerequisites:
+
+- Node.js 24 LTS (recommended)
+- npm
+- Git
+
 Clone the repository:
 
 ```bash
@@ -178,7 +200,7 @@ Create a `.env` file in the project root.
 BASE_URL=https://demo.realworld.show
 API_URL=https://api.realworld.show/api
 # Optional - required only for AI failure analysis
-OPENAI_API_KEY=your_openai_api_key
+OPENAI_API_KEY=
 ```
 
 | Variable         | Description                                           |
@@ -341,7 +363,12 @@ Environment-specific values are stored in a `.env` file, making the framework po
 
 Although the framework supports parallel execution, the public RealWorld application occasionally becomes unstable under concurrent load.
 
-For this reason, the default configuration uses a single worker to ensure stable and deterministic test execution.
+For this reason, the default configuration uses a single worker
+to reduce environment-related instability.
+
+Tests depend on publicly available practice applications and APIs.
+Service availability, network conditions, and changes to these
+applications may affect test execution.
 
 ### Timeout Configuration
 
@@ -354,7 +381,9 @@ The framework uses explicit timeout settings to control test execution and impro
 | Action timeout     | 10 seconds | Maximum duration of browser actions       |
 | Navigation timeout | 15 seconds | Maximum duration of navigation operations |
 
-CI retries failed tests up to two times, while local execution runs without retries by default.
+By default, failed tests are retried up to two times in CI, while
+local execution runs without retries. The multi-user article test
+suite explicitly configures one retry.
 
 ### Playwright Trace Viewer
 
@@ -417,7 +446,11 @@ The analyzer is designed so that AI integration does not become a dependency for
 
 - Bearer tokens and supported password formats are redacted before diagnostic context is sent for analysis.
 - ANSI terminal formatting is removed from error messages and stack traces.
-- Source file extraction is restricted to files inside the project directory.
+- Source code extraction is restricted to TypeScript files in the
+  src and tests directories and to playwright.config.ts.
+- Symbolic links are resolved before source file paths are validated.
+- Secret redaction covers supported credential formats but does not
+  guarantee the removal of all sensitive information.
 - AI requests have a 30-second timeout and API retries are disabled to avoid unnecessarily delaying the test run.
 - Analyzer requests and responses are created with `store: false`.
 - A maximum of five AI analyses can be started during a single test run to control API usage, cost, and execution time.
@@ -522,11 +555,9 @@ The GitHub Actions workflow is defined in:
 
 It provides automated test execution for the GitHub repository.
 
-The GitHub Actions pipeline also executes file upload and download tests across Chromium, Firefox, and WebKit.
-
-These tests cover successful CSV uploads, file size validation, browser download events, filename verification, and downloaded file content validation.
-
-Playwright reports and test artifacts are uploaded after execution, including when tests fail, to support debugging and failure analysis.
+The GitHub Actions workflow runs code quality checks, API tests,
+and cross-browser file upload and download tests. Full cross-browser
+regression execution is configured separately in GitLab CI.
 
 ### GitLab CI
 
@@ -564,7 +595,7 @@ Some of the most important lessons learned include:
 
 ## Future Improvements
 
-Planned improvements include:
+Potential future improvements include:
 
 - Multi-provider AI architecture with support for additional AI providers such as Anthropic Claude.
 - Extended secret redaction for additional credential and token formats.
@@ -577,4 +608,6 @@ Planned improvements include:
 
 ---
 
-This project is actively maintained as part of my professional portfolio and continuous learning journey in Playwright, TypeScript, and modern test automation.
+This project represents a completed milestone in my professional
+development as a QA Automation Engineer and remains available
+as part of my technical portfolio.
