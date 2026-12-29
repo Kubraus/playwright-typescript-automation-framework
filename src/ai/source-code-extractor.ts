@@ -1,5 +1,5 @@
-import { readFile } from 'fs/promises';
-import { resolve, sep } from 'node:path';
+import { readFile, realpath } from 'node:fs/promises';
+import { resolve, relative, sep, extname } from 'node:path';
 
 export interface SourceLocation {
   filePath: string;
@@ -24,19 +24,28 @@ export function extractSourceLocation(stackTrace: string): SourceLocation | null
 }
 
 export async function extractSourceCode(location: SourceLocation): Promise<string | undefined> {
-  // Prevent stack trace paths from reading files outside the project directory.
-  const projectRoot = process.cwd();
-  const projectRootWithSeparator = projectRoot + sep;
-  const fullPath = resolve(projectRoot, location.filePath);
   let sourceCode: string;
-  if (!fullPath.startsWith(projectRootWithSeparator)) {
-    console.error(`[AI Analyzer] Source file is outside the project: ${location.filePath}`);
-    return undefined;
-  }
+
   try {
+    // Resolve symbolic links before validating the source file path.
+    const projectRoot = await realpath(process.cwd());
+    const fullPath = await realpath(resolve(process.cwd(), location.filePath));
+    const relativePath = relative(projectRoot, fullPath);
+
+    // Restrict source extraction to project TypeScript files to prevent access to sensitive files.
+    const isAllowedSource =
+      relativePath.startsWith(`src${sep}`) ||
+      relativePath.startsWith(`tests${sep}`) ||
+      relativePath === 'playwright.config.ts';
+
+    if (!isAllowedSource || extname(fullPath) !== '.ts') {
+      console.error('[AI Analyzer] Source file is not allowed');
+      return undefined;
+    }
+
     sourceCode = await readFile(fullPath, 'utf8');
   } catch {
-    console.error(`[AI Analyzer] Unable to read source file: ${location.filePath}`);
+    console.error('[AI Analyzer] Unable to read source file');
     return undefined;
   }
 
