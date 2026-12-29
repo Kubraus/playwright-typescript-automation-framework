@@ -15,6 +15,7 @@ export class ProfilePage extends BasePage {
     this.followButton = page.getByRole('button', { name: /^Follow\b/i });
     this.followButton = page.getByRole('button', { name: /\bFollow\b/i });
     this.unfollowButton = page.getByRole('button', { name: /\bUnfollow\b/i });
+    this.favoritedPostsTab = page.getByRole('link', { name: /Favorited Posts/i });
     this.myPostsTab = page.getByRole('link', { name: /My Posts/i });
     this.articlesList = page.locator('.preview-link');
   }
