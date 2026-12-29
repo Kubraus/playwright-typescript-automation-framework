@@ -32,21 +32,21 @@ export class ArticlePage extends BasePage {
   }
 
   async openArticleBySlug(slug: string): Promise<void> {
-    const articleResponsePromise = this.page.waitForResponse((response) => {
-      const pathname = new URL(response.url()).pathname;
-      const segments = pathname.split('/').filter(Boolean);
-      const method = response.request().method();
-      return (
-        segments[0] === 'api' &&
-        segments[1] === 'articles' &&
-        segments[2] === slug &&
-        segments.length === 3 &&
-        method === 'GET'
-      );
-    });
-    await this.page.goto(`/article/${slug}`);
-    const response = await articleResponsePromise;
-
+    const [response] = await Promise.all([
+      this.page.waitForResponse((response) => {
+        const pathname = new URL(response.url()).pathname;
+        const segments = pathname.split('/').filter(Boolean);
+        const method = response.request().method();
+        return (
+          segments[0] === 'api' &&
+          segments[1] === 'articles' &&
+          segments[2] === slug &&
+          segments.length === 3 &&
+          method === 'GET'
+        );
+      }),
+      this.page.goto(`/article/${slug}`),
+    ]);
     if (response.status() !== 200) {
       throw new Error(`Article request failed with status ${response.status()} for slug: ${slug}`);
     }

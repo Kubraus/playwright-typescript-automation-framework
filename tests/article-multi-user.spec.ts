@@ -55,10 +55,8 @@ test('Reader can favorite article created by author', async ({
     authorUser.token,
   );
   expect(fetchedArticle.favoritesCount).toBe(1);
-
   const deleteResponse = await articlesApi.deleteArticle(createdArticle.slug, authorUser.token);
   expect(deleteResponse.status()).toBe(204);
-
   const verifyDeleteResponse = await articlesApi.getArticle(createdArticle.slug, authorUser.token);
   expect(verifyDeleteResponse.status()).toBe(404);
 });
@@ -80,8 +78,8 @@ test('Reader can add comment to article created by author', async ({
       [article.tags],
       authorUser.token,
     );
-    await articlesApi.waitUntilArticleExists(createdArticle.slug, readerUser.token);
     createdArticleSlug = createdArticle.slug;
+    await articlesApi.waitUntilArticleExists(createdArticle.slug, readerUser.token);
     await realWorld.authenticateWithToken(readerUser.token);
     await realWorld.openArticleBySlug(createdArticleSlug);
     await realWorld.shouldSeeArticle(createdArticle.title);
@@ -111,8 +109,8 @@ test('Reader can delete own comment from article', async ({
       [article.tags],
       authorUser.token,
     );
-    await articlesApi.waitUntilArticleExists(createdArticle.slug, readerUser.token);
     createdArticleSlug = createdArticle.slug;
+    await articlesApi.waitUntilArticleExists(createdArticle.slug, readerUser.token);
     await realWorld.authenticateWithToken(readerUser.token);
     await realWorld.openArticleBySlug(createdArticleSlug);
     await realWorld.shouldSeeArticle(createdArticle.title);
@@ -145,8 +143,8 @@ test('Reader should see multiple comments on article', async ({
       [article.tags],
       authorUser.token,
     );
-    await articlesApi.waitUntilArticleExists(createdArticle.slug, readerUser.token);
     createdArticleSlug = createdArticle.slug;
+    await articlesApi.waitUntilArticleExists(createdArticle.slug, readerUser.token);
     await realWorld.authenticateWithToken(readerUser.token);
     await realWorld.openArticleBySlug(createdArticleSlug);
     await realWorld.shouldSeeArticle(createdArticle.title);
@@ -154,6 +152,7 @@ test('Reader should see multiple comments on article', async ({
     await realWorld.shouldSeeComment(firstComment);
     await realWorld.addComment(secondComment);
     await realWorld.shouldSeeComment(secondComment);
+    await realWorld.shouldSeeComment(firstComment);
   } finally {
     if (createdArticleSlug) {
       await articlesApi.deleteArticle(createdArticleSlug, authorUser.token);

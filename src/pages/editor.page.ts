@@ -29,25 +29,28 @@ export class EditorPage extends BasePage {
     await this.fill(this.descriptionInput, description);
     await this.fill(this.articleBody, articleBody);
     await this.fill(this.enterTagsInput, tags);
-    const submitArticleResponsePromise = this.page.waitForResponse((response) => {
-      // Check the exact path structure to avoid matching other endpoints that start with /api/articles.
-      const pathname = new URL(response.url()).pathname;
-      const segments = pathname.split('/').filter(Boolean);
-      const method = response.request().method();
-      const isCreate =
-        segments[0] === 'api' &&
-        segments[1] === 'articles' &&
-        segments.length === 2 &&
-        method === 'POST';
-      const isUpdate =
-        segments[0] === 'api' &&
-        segments[1] === 'articles' &&
-        segments.length === 3 &&
-        (method === 'PUT' || method === 'PATCH');
-      return isCreate || isUpdate;
-    });
-    await this.click(this.publishButton);
-    await submitArticleResponsePromise;
+    const [response] = await Promise.all([
+      this.page.waitForResponse((response) => {
+        // Check the exact path structure to avoid matching other endpoints that start with /api/articles.
+        const pathname = new URL(response.url()).pathname;
+        const segments = pathname.split('/').filter(Boolean);
+        const method = response.request().method();
+        const isCreate =
+          segments[0] === 'api' &&
+          segments[1] === 'articles' &&
+          segments.length === 2 &&
+          method === 'POST';
+        const isUpdate =
+          segments[0] === 'api' &&
+          segments[1] === 'articles' &&
+          segments.length === 3 &&
+          (method === 'PUT' || method === 'PATCH');
+        return isCreate || isUpdate;
+      }),
+      this.click(this.publishButton),
+    ]);
+    const expectedStatus = response.request().method() === 'POST' ? 201 : 200;
+    expect(response.status(), 'Article submission failed').toBe(expectedStatus);
     await this.page.waitForURL(/\/article\//);
   }
 

@@ -12,9 +12,9 @@ export class ProfilePage extends BasePage {
   constructor(page: Page) {
     super(page);
     this.authorName = page.locator('.user-info h4');
-    this.followButton = page.getByRole('button', { name: /Follow/i });
-    this.unfollowButton = page.getByRole('button', { name: /Unfollow/i });
-    this.favoritedPostsTab = page.getByRole('link', { name: /Favorited Posts/i });
+    this.followButton = page.getByRole('button', { name: /^Follow\b/i });
+    this.followButton = page.getByRole('button', { name: /\bFollow\b/i });
+    this.unfollowButton = page.getByRole('button', { name: /\bUnfollow\b/i });
     this.myPostsTab = page.getByRole('link', { name: /My Posts/i });
     this.articlesList = page.locator('.preview-link');
   }

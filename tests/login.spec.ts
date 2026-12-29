@@ -28,7 +28,7 @@ test('Should reject login with invalid email', async ({ realWorld, apiUser }) =>
 });
 
 test('Should disable login with empty email', async ({ realWorld, apiUser }) => {
-  await realWorld.enterLoginPassword(apiUser.email);
+  await realWorld.enterLoginPassword(apiUser.password);
   await realWorld.shouldSeeSignInButtonDisabled();
 });
 
