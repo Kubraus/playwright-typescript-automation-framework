@@ -3,7 +3,7 @@ import { UserData } from '../types/user.types';
 
 export const generateUserData = (): UserData => {
   return {
-    username: faker.internet.username(),
+    username: `qa_${faker.string.alphanumeric(16).toLowerCase()}`,
     email: faker.internet.email(),
     password: faker.internet.password({ length: 8 }),
   };

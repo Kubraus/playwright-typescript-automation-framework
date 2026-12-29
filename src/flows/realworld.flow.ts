@@ -224,6 +224,14 @@ export class RealWorldFlow {
     await expect(this.profilePage.getFavoritedPostsTab()).toHaveClass(/active/);
   }
 
+  async removeArticleFromFavorites(title: string, slug: string): Promise<void> {
+    await this.profilePage.removeArticleFromFavorites(title, slug);
+  }
+
+  async shouldSeeEmptyArticlesList(): Promise<void> {
+    await expect(this.profilePage.getEmptyArticlesMessage()).toBeVisible();
+  }
+
   async shouldSeeArticleWithTitle(title: string): Promise<void> {
     await expect(this.profilePage.getArticleTitle(title)).toBeVisible();
   }

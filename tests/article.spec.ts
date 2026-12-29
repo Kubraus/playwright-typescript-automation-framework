@@ -38,7 +38,11 @@ test('Authenticated user can edit created article', async ({ realWorld }) => {
   await realWorld.shouldSeeArticle(updatedArticle.title);
 });
 
-test('Authenticated user can delete created article', async ({ realWorld }) => {
+test('Authenticated user can delete created article', async ({
+  realWorld,
+  articlesApi,
+  apiUser,
+}) => {
   const article = generateArticleData();
   await realWorld.createArticle(
     article.title,
@@ -47,8 +51,13 @@ test('Authenticated user can delete created article', async ({ realWorld }) => {
     article.tags,
   );
   await realWorld.shouldSeeArticle(article.title);
+  const slug = await realWorld.getCurrentArticleSlug();
+  const beforeDeleteResponse = await articlesApi.getArticle(slug, apiUser.token);
+  expect(beforeDeleteResponse.status()).toBe(200);
   await realWorld.deleteArticle();
   await realWorld.shouldSeeAuthenticatedHomePage();
+  const afterDeleteResponse = await articlesApi.getArticle(slug, apiUser.token);
+  expect(afterDeleteResponse.status()).toBe(404);
 });
 
 test('Should reject article creation with empty title', async ({ realWorld }) => {
