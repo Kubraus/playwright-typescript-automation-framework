@@ -9,7 +9,7 @@
     "test:smoke": "playwright test --grep \"@smoke\"",
     "test:regression": "playwright test",
     "test:headed": "playwright test --headed",
-    "test:api": "playwright test tests/api --workers=4",
+    "test:api": "playwright test tests/api",
     "test:stable": "playwright test --workers=1",
     "test:debug": "playwright test --debug",
     "report": "playwright show-report",
